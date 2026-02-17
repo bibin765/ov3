@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — O.V. Vijayan Memorial</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Noto+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1a1612;
+  --parchment: #f5f0e8;
+  --gold: #b8860b;
+  --gold-light: #d4a843;
+  --gold-muted: #9c7a3c;
+  --river: #2c4a3e;
+  --cream: #faf7f2;
+  --text-primary: #2a2520;
+  --text-secondary: #5a534a;
+  --text-muted: #8a837a;
+  --border: rgba(26,22,18,0.1);
+  --danger: #c0392b;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Noto Sans', sans-serif; background: var(--cream); color: var(--text-primary); line-height: 1.6; }
+
+/* Login */
+.login-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--ink); }
+.login-box { background: var(--parchment); padding: 3rem; width: 100%; max-width: 400px; }
+.login-box h1 { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 400; margin-bottom: 0.5rem; }
+.login-box p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 2rem; }
+.login-box .form-group { margin-bottom: 1.5rem; }
+.login-box label { display: block; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; }
+.login-box input { width: 100%; padding: 12px; font-size: 1rem; border: 1px solid var(--border); background: var(--cream); }
+.login-box input:focus { outline: none; border-color: var(--gold); }
+.login-box button { width: 100%; padding: 14px; background: var(--ink); color: var(--parchment); border: none; font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+.login-box button:hover { background: var(--river); }
+.login-error { background: rgba(192,57,43,0.1); color: var(--danger); padding: 1rem; margin-bottom: 1rem; font-size: 0.85rem; display: none; }
+
+/* Admin Layout */
+.admin-container { display: none; }
+.admin-header { background: var(--ink); color: var(--parchment); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+.admin-brand { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; }
+.admin-brand span { color: var(--gold-muted); font-weight: 300; }
+.admin-user { display: flex; align-items: center; gap: 1rem; }
+.admin-user span { font-size: 0.85rem; color: var(--gold-muted); }
+.btn-logout { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: var(--parchment); padding: 8px 16px; font-size: 0.75rem; cursor: pointer; }
+.btn-logout:hover { background: rgba(255,255,255,0.1); }
+
+.admin-body { display: flex; min-height: calc(100vh - 60px); }
+
+/* Sidebar */
+.admin-sidebar { width: 240px; background: var(--parchment); border-right: 1px solid var(--border); padding: 2rem 0; }
+.sidebar-menu { list-style: none; }
+.sidebar-menu li a { display: flex; align-items: center; gap: 12px; padding: 12px 24px; color: var(--text-secondary); text-decoration: none; font-size: 0.85rem; border-left: 3px solid transparent; transition: all 0.2s; }
+.sidebar-menu li a:hover { background: var(--cream); color: var(--ink); }
+.sidebar-menu li a.active { border-left-color: var(--gold); background: var(--cream); color: var(--ink); font-weight: 500; }
+.sidebar-menu li a span.icon { font-size: 1.1rem; }
+
+/* Main Content */
+.admin-main { flex: 1; padding: 2rem; overflow-y: auto; }
+.admin-section { display: none; }
+.admin-section.active { display: block; }
+.section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+.section-header h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 400; }
+.btn-primary { background: var(--ink); color: var(--parchment); border: none; padding: 10px 20px; font-size: 0.8rem; letter-spacing: 0.05em; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.btn-primary:hover { background: var(--river); }
+.btn-danger { background: var(--danger); color: #fff; border: none; padding: 6px 12px; font-size: 0.75rem; cursor: pointer; }
+.btn-danger:hover { opacity: 0.9; }
+.btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); padding: 6px 12px; font-size: 0.75rem; cursor: pointer; }
+
+/* Stats */
+.stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.5rem; margin-bottom: 3rem; }
+.stat-card { background: var(--parchment); border: 1px solid var(--border); padding: 1.5rem; }
+.stat-card h3 { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; font-weight: 300; color: var(--gold); }
+.stat-card p { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-top: 0.5rem; }
+
+/* Tables */
+.data-table { width: 100%; border-collapse: collapse; background: var(--parchment); }
+.data-table th, .data-table td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+.data-table th { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); background: var(--cream); }
+.data-table td { font-size: 0.9rem; }
+.data-table tr:hover td { background: var(--cream); }
+.table-actions { display: flex; gap: 8px; }
+.empty-state { text-align: center; padding: 3rem; color: var(--text-muted); font-style: italic; background: var(--parchment); }
+
+/* Modal */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; }
+.modal-overlay.active { display: flex; }
+.modal { background: var(--parchment); width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; }
+.modal-header { padding: 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.modal-header h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 400; }
+.modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); }
+.modal-body { padding: 1.5rem; }
+.modal-footer { padding: 1.5rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 1rem; }
+
+/* Forms */
+.form-group { margin-bottom: 1.5rem; }
+.form-group label { display: block; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; }
+.form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px 12px; font-size: 0.95rem; border: 1px solid var(--border); background: var(--cream); font-family: inherit; }
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: var(--gold); }
+.form-group textarea { min-height: 120px; resize: vertical; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form-hint { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.3rem; }
+
+/* Gallery Grid */
+.gallery-admin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.gallery-admin-item { position: relative; aspect-ratio: 1; background: var(--cream); border: 1px solid var(--border); overflow: hidden; }
+.gallery-admin-item img { width: 100%; height: 100%; object-fit: cover; }
+.gallery-admin-item .delete-btn { position: absolute; top: 8px; right: 8px; background: var(--danger); color: #fff; border: none; width: 28px; height: 28px; cursor: pointer; opacity: 0; transition: opacity 0.2s; }
+.gallery-admin-item:hover .delete-btn { opacity: 1; }
+.gallery-admin-item .caption { position: absolute; bottom: 0; left: 0; right: 0; padding: 8px; background: rgba(0,0,0,0.7); color: #fff; font-size: 0.75rem; }
+
+/* Backup */
+.backup-section { background: var(--parchment); padding: 2rem; border: 1px solid var(--border); max-width: 500px; }
+.backup-section h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; margin-bottom: 1rem; }
+.backup-section p { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.5rem; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .admin-sidebar { width: 60px; }
+  .sidebar-menu li a span:not(.icon) { display: none; }
+  .sidebar-menu li a { justify-content: center; padding: 12px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .gallery-admin-grid { grid-template-columns: repeat(2, 1fr); }
+  .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div class="login-container" id="loginScreen">
+  <div class="login-box">
+    <h1>O.V. Vijayan Memorial</h1>
+    <p>Admin Panel</p>
+    <div class="login-error" id="loginError">Invalid username or password</div>
+    <form id="loginForm">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" name="username" required autofocus>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" required>
+      </div>
+      <button type="submit">Sign In</button>
+    </form>
+  </div>
+</div>
+
+<!-- Admin Panel -->
+<div class="admin-container" id="adminPanel">
+  <header class="admin-header">
+    <div class="admin-brand">O.V. Vijayan <span>Memorial Admin</span></div>
+    <div class="admin-user">
+      <span>Welcome, Admin</span>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="admin-body">
+    <aside class="admin-sidebar">
+      <ul class="sidebar-menu">
+        <li><a href="#" class="active" data-section="dashboard"><span class="icon">📊</span><span>Dashboard</span></a></li>
+        <li><a href="#" data-section="news"><span class="icon">📰</span><span>News</span></a></li>
+        <li><a href="#" data-section="events"><span class="icon">📅</span><span>Events</span></a></li>
+        <li><a href="#" data-section="gallery"><span class="icon">🖼️</span><span>Gallery</span></a></li>
+        <li><a href="#" data-section="feedback"><span class="icon">💬</span><span>Feedback</span></a></li>
+        <li><a href="#" data-section="contacts"><span class="icon">✉️</span><span>Messages</span></a></li>
+        <li><a href="#" data-section="backup"><span class="icon">💾</span><span>Backup</span></a></li>
+      </ul>
+    </aside>
+
+    <main class="admin-main">
+      <!-- Dashboard -->
+      <section class="admin-section active" id="section-dashboard">
+        <div class="section-header"><h2>Dashboard</h2></div>
+        <div class="stats-grid">
+          <div class="stat-card"><h3 id="statNews">0</h3><p>News Articles</p></div>
+          <div class="stat-card"><h3 id="statEvents">0</h3><p>Events</p></div>
+          <div class="stat-card"><h3 id="statGallery">0</h3><p>Gallery Images</p></div>
+          <div class="stat-card"><h3 id="statFeedback">0</h3><p>Feedback</p></div>
+          <div class="stat-card"><h3 id="statContacts">0</h3><p>Messages</p></div>
+        </div>
+        <p style="color:var(--text-muted);">Select a section from the sidebar to manage content.</p>
+      </section>
+
+      <!-- News -->
+      <section class="admin-section" id="section-news">
+        <div class="section-header">
+          <h2>News Management</h2>
+          <button class="btn-primary" onclick="openModal('news')">+ Add News</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>Title</th><th>Actions</th></tr></thead>
+          <tbody id="newsTable"></tbody>
+        </table>
+      </section>
+
+      <!-- Events -->
+      <section class="admin-section" id="section-events">
+        <div class="section-header">
+          <h2>Events Management</h2>
+          <button class="btn-primary" onclick="openModal('events')">+ Add Event</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>Title</th><th>Venue</th><th>Actions</th></tr></thead>
+          <tbody id="eventsTable"></tbody>
+        </table>
+      </section>
+
+      <!-- Gallery -->
+      <section class="admin-section" id="section-gallery">
+        <div class="section-header">
+          <h2>Gallery Management</h2>
+          <button class="btn-primary" onclick="openModal('gallery')">+ Add Image</button>
+        </div>
+        <div class="gallery-admin-grid" id="galleryGrid"></div>
+      </section>
+
+      <!-- Feedback -->
+      <section class="admin-section" id="section-feedback">
+        <div class="section-header"><h2>Visitor Feedback</h2></div>
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>Name</th><th>Email</th><th>Message</th><th>Actions</th></tr></thead>
+          <tbody id="feedbackTable"></tbody>
+        </table>
+      </section>
+
+      <!-- Contacts -->
+      <section class="admin-section" id="section-contacts">
+        <div class="section-header"><h2>Contact Messages</h2></div>
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>Name</th><th>Email</th><th>Subject</th><th>Message</th><th>Actions</th></tr></thead>
+          <tbody id="contactsTable"></tbody>
+        </table>
+      </section>
+
+      <!-- Backup -->
+      <section class="admin-section" id="section-backup">
+        <div class="section-header"><h2>Database Backup</h2></div>
+        <div class="backup-section">
+          <h3>Download Database</h3>
+          <p>Download the SQLite database file for backup. This includes all news, events, gallery items, feedback, and contact messages.</p>
+          <button class="btn-primary" onclick="downloadBackup()">Download Backup (.db)</button>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Add Item</h3>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" id="modalSubmit">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Check auth on load
+async function checkAuth() {
+  try {
+    const res = await fetch('/api/auth/check');
+    const data = await res.json();
+    if (data.authenticated) {
+      showAdmin();
+    }
+  } catch (err) {}
+}
+
+// Login
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const error = document.getElementById('loginError');
+  error.style.display = 'none';
+  try {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: this.username.value,
+        password: this.password.value
+      })
+    });
+    if (res.ok) {
+      showAdmin();
+    } else {
+      error.style.display = 'block';
+    }
+  } catch (err) {
+    error.style.display = 'block';
+  }
+});
+
+// Logout
+async function logout() {
+  await fetch('/api/logout', { method: 'POST' });
+  document.getElementById('adminPanel').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+
+// Show admin panel
+function showAdmin() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('adminPanel').style.display = 'block';
+  loadStats();
+  loadAllData();
+}
+
+// Navigation
+document.querySelectorAll('.sidebar-menu a').forEach(link => {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    document.querySelectorAll('.sidebar-menu a').forEach(l => l.classList.remove('active'));
+    document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+    this.classList.add('active');
+    document.getElementById('section-' + this.dataset.section).classList.add('active');
+  });
+});
+
+// Load stats
+async function loadStats() {
+  try {
+    const res = await fetch('/api/stats');
+    const stats = await res.json();
+    document.getElementById('statNews').textContent = stats.news;
+    document.getElementById('statEvents').textContent = stats.events;
+    document.getElementById('statGallery').textContent = stats.gallery;
+    document.getElementById('statFeedback').textContent = stats.feedback;
+    document.getElementById('statContacts').textContent = stats.contacts;
+  } catch (err) {}
+}
+
+// Load all data
+function loadAllData() {
+  loadNews();
+  loadEvents();
+  loadGallery();
+  loadFeedback();
+  loadContacts();
+}
+
+// News
+async function loadNews() {
+  const res = await fetch('/api/news');
+  const news = await res.json();
+  const tbody = document.getElementById('newsTable');
+  if (news.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="3" class="empty-state">No news articles yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML = news.map(item => `
+    <tr>
+      <td>${item.date}</td>
+      <td><strong>${item.title}</strong>${item.title_ml ? `<br><small style="color:var(--text-muted)">${item.title_ml}</small>` : ''}</td>
+      <td class="table-actions">
+        <button class="btn-danger" onclick="deleteItem('news', ${item.id})">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// Events
+async function loadEvents() {
+  const res = await fetch('/api/events');
+  const events = await res.json();
+  const tbody = document.getElementById('eventsTable');
+  if (events.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No events yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML = events.map(item => `
+    <tr>
+      <td>${item.date}${item.time ? ` ${item.time}` : ''}</td>
+      <td><strong>${item.title}</strong>${item.title_ml ? `<br><small style="color:var(--text-muted)">${item.title_ml}</small>` : ''}</td>
+      <td>${item.venue || '-'}</td>
+      <td class="table-actions">
+        <button class="btn-danger" onclick="deleteItem('events', ${item.id})">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// Gallery
+async function loadGallery() {
+  const res = await fetch('/api/gallery');
+  const gallery = await res.json();
+  const grid = document.getElementById('galleryGrid');
+  if (gallery.length === 0) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1">No images yet</div>';
+    return;
+  }
+  grid.innerHTML = gallery.map(item => `
+    <div class="gallery-admin-item">
+      <img src="${item.image}" alt="${item.caption}">
+      <button class="delete-btn" onclick="deleteItem('gallery', ${item.id})">×</button>
+      ${item.caption ? `<div class="caption">${item.caption}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+// Feedback
+async function loadFeedback() {
+  const res = await fetch('/api/feedback');
+  const feedback = await res.json();
+  const tbody = document.getElementById('feedbackTable');
+  if (feedback.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No feedback yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML = feedback.map(item => `
+    <tr>
+      <td>${item.date}</td>
+      <td>${item.name}</td>
+      <td>${item.email || '-'}</td>
+      <td style="max-width:300px">${item.message}</td>
+      <td class="table-actions">
+        <button class="btn-danger" onclick="deleteItem('feedback', ${item.id})">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// Contacts
+async function loadContacts() {
+  const res = await fetch('/api/contacts');
+  const contacts = await res.json();
+  const tbody = document.getElementById('contactsTable');
+  if (contacts.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No messages yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML = contacts.map(item => `
+    <tr>
+      <td>${item.date}</td>
+      <td>${item.name}</td>
+      <td>${item.email}</td>
+      <td>${item.subject || '-'}</td>
+      <td style="max-width:250px">${item.message}</td>
+      <td class="table-actions">
+        <button class="btn-danger" onclick="deleteItem('contacts', ${item.id})">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// Delete item
+async function deleteItem(type, id) {
+  if (!confirm('Are you sure you want to delete this item?')) return;
+  await fetch(`/api/${type}/${id}`, { method: 'DELETE' });
+  loadAllData();
+  loadStats();
+}
+
+// Download backup
+function downloadBackup() {
+  window.location.href = '/api/backup';
+}
+
+// Modal
+function openModal(type) {
+  const modal = document.getElementById('modalOverlay');
+  const title = document.getElementById('modalTitle');
+  const body = document.getElementById('modalBody');
+  const submit = document.getElementById('modalSubmit');
+
+  if (type === 'news') {
+    title.textContent = 'Add News Article';
+    body.innerHTML = `
+      <form id="modalForm">
+        <div class="form-group">
+          <label>Title (English) *</label>
+          <input type="text" name="title" required>
+        </div>
+        <div class="form-group">
+          <label>Title (Malayalam)</label>
+          <input type="text" name="title_ml">
+        </div>
+        <div class="form-group">
+          <label>Content (English) *</label>
+          <textarea name="content" required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Content (Malayalam)</label>
+          <textarea name="content_ml"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Date *</label>
+          <input type="date" name="date" value="${new Date().toISOString().split('T')[0]}" required>
+        </div>
+      </form>
+    `;
+    submit.onclick = () => submitForm('news');
+  } else if (type === 'events') {
+    title.textContent = 'Add Event';
+    body.innerHTML = `
+      <form id="modalForm">
+        <div class="form-group">
+          <label>Title (English) *</label>
+          <input type="text" name="title" required>
+        </div>
+        <div class="form-group">
+          <label>Title (Malayalam)</label>
+          <input type="text" name="title_ml">
+        </div>
+        <div class="form-group">
+          <label>Description (English)</label>
+          <textarea name="description"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Description (Malayalam)</label>
+          <textarea name="description_ml"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date *</label>
+            <input type="date" name="date" required>
+          </div>
+          <div class="form-group">
+            <label>Time</label>
+            <input type="text" name="time" placeholder="e.g., 10:00 AM">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Venue (English)</label>
+          <input type="text" name="venue">
+        </div>
+        <div class="form-group">
+          <label>Venue (Malayalam)</label>
+          <input type="text" name="venue_ml">
+        </div>
+      </form>
+    `;
+    submit.onclick = () => submitForm('events');
+  } else if (type === 'gallery') {
+    title.textContent = 'Add Image';
+    body.innerHTML = `
+      <form id="modalForm" enctype="multipart/form-data">
+        <div class="form-group">
+          <label>Image *</label>
+          <input type="file" name="image" accept="image/*" required>
+          <div class="form-hint">Max 10MB. Supported: JPG, PNG, GIF, WebP</div>
+        </div>
+        <div class="form-group">
+          <label>Caption (English)</label>
+          <input type="text" name="caption">
+        </div>
+        <div class="form-group">
+          <label>Caption (Malayalam)</label>
+          <input type="text" name="caption_ml">
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select name="category">
+            <option value="general">General</option>
+            <option value="memorial">Memorial</option>
+            <option value="archive">Archive</option>
+            <option value="events">Events</option>
+          </select>
+        </div>
+      </form>
+    `;
+    submit.onclick = () => submitGalleryForm();
+  }
+
+  modal.classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('active');
+}
+
+async function submitForm(type) {
+  const form = document.getElementById('modalForm');
+  const formData = new FormData(form);
+  const data = Object.fromEntries(formData.entries());
+
+  try {
+    const res = await fetch(`/api/${type}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (res.ok) {
+      closeModal();
+      loadAllData();
+      loadStats();
+    } else {
+      alert('Failed to save. Please check all required fields.');
+    }
+  } catch (err) {
+    alert('Error saving data');
+  }
+}
+
+async function submitGalleryForm() {
+  const form = document.getElementById('modalForm');
+  const formData = new FormData(form);
+
+  try {
+    const res = await fetch('/api/gallery', {
+      method: 'POST',
+      body: formData
+    });
+    if (res.ok) {
+      closeModal();
+      loadAllData();
+      loadStats();
+    } else {
+      alert('Failed to upload image.');
+    }
+  } catch (err) {
+    alert('Error uploading image');
+  }
+}
+
+// Close modal on outside click
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// Check auth on load
+checkAuth();
+</script>
+</body>
+</html>
